@@ -159,10 +159,6 @@
 
                 <!-- Enlaces de navegación (Escritorio) -->
                 <nav class="hidden md:flex items-center gap-8">
-                    <a href="#inicio" class="text-sm font-medium text-slate-200 hover:text-amberwarm-400 transition-colors">Inicio</a>
-                   <a href="#pedir-musica" class="text-sm font-medium text-slate-300 hover:text-amberwarm-400 transition-colors">Pedir Música</a>
-                    <a href="#peticion-oracion" class="text-sm font-medium text-slate-300 hover:text-amberwarm-400 transition-colors">Petición de Oración</a>
-                    <a href="#contacto" class="text-sm font-medium px-5 py-2.5 rounded-full bg-white/10 hover:bg-amberwarm-500 hover:text-midnight-950 text-white border border-white/15 transition-all">Contacto</a>
                 </nav>
 
                 <!-- Botón Menú Hamburguesa (Móviles) -->
@@ -179,10 +175,6 @@
 
         <!-- Menú Desplegable Móvil -->
         <div id="mobileMenu" class="hidden md:hidden bg-midnight-900/95 backdrop-blur-xl border-b border-white/10 px-4 pt-3 pb-6 space-y-2">
-            <a href="#inicio" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/5">Inicio</a>
-            <a href="#pedir-musica" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-white/5">Pedir Música</a>
-            <a href="#peticion-oracion" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-white/5">Petición de Oración</a>
-            <a href="#contacto" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-amberwarm-400 bg-amberwarm-500/10 border border-amberwarm-500/20">Contacto</a>
         </div>
     </header>
 
@@ -212,20 +204,6 @@
                         Acompañándote las 24 horas con la mejor selección de música, reflexiones llenas de fe y un espacio abierto para tus peticiones musicales y de oración.
                     </p>
 
-                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
-                        <a href="#pedir-musica" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amberwarm-500 to-amberwarm-600 hover:from-amberwarm-400 hover:to-amberwarm-500 text-midnight-950 font-bold shadow-lg shadow-amberwarm-500/25 transition-all">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
-                            </svg>
-                            Petición de Canción
-                        </a>
-                        <a href="#peticion-oracion" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 text-white border border-white/15 font-semibold transition-all">
-                            <svg class="w-5 h-5 text-cyanvibe-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                            </svg>
-                            Petición Oración
-                        </a>
-                    </div>
                 </div>
 
                 <!-- Columna del Reproductor de Audio Moderno -->
@@ -310,153 +288,7 @@
         </div>
     </section>
 
-    <!-- 3. SECCIÓN DE PETICIÓN DE MÚSICA (INTERACTIVA) -->
-    <section id="pedir-musica" class="py-20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                <!-- Formulario de Petición de Música -->
-                <div class="lg:col-span-6 bg-midnight-900 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-xl">
-                    <div class="flex items-center gap-3 mb-2">
-                        <span class="w-10 h-10 rounded-2xl bg-cyanvibe-500/15 text-cyanvibe-400 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
-                            </svg>
-                        </span>
-                        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Pide tu Canción</h2>
-                    </div>
-                    <p class="text-slate-300 text-sm mb-6">¿Qué canción te gustaría escuchar hoy? Envíala a cabina y pronto sonará al aire.</p>
-
-                    <form id="musicRequestForm" class="space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label for="musicName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Tu Nombre *</label>
-                                <input id="musicName" type="text" required placeholder="Ej. María Gómez" class="w-full px-4 py-3 rounded-xl bg-midnight-950 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-cyanvibe-400 transition-colors">
-                            </div>
-                            <div>
-                                <label for="musicCity" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Ciudad / País *</label>
-                                <input id="musicCity" type="text" required placeholder="Ej. Caracas, Venezuela" class="w-full px-4 py-3 rounded-xl bg-midnight-950 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-cyanvibe-400 transition-colors">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="songTitle" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Canción y Artista *</label>
-                            <input id="songTitle" type="text" required placeholder="Ej. Al Taller del Maestro - Alex Campos" class="w-full px-4 py-3 rounded-xl bg-midnight-950 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-cyanvibe-400 transition-colors">
-                        </div>
-
-                        <div>
-                            <label for="musicMessage" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Saludo o Dedicatoria (Opcional)</label>
-                            <textarea id="musicMessage" rows="3" placeholder="Escribe un saludo para tu familia o amigos..." class="w-full px-4 py-3 rounded-xl bg-midnight-950 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-cyanvibe-400 transition-colors resize-none"></textarea>
-                        </div>
-
-                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyanvibe-500 to-blue-500 hover:from-cyanvibe-400 hover:to-blue-400 text-midnight-950 font-bold text-base shadow-lg shadow-cyanvibe-500/20 transition-all">
-                            Enviar Petición a Cabina
-                        </button>
-                    </form>
-
-                    <!-- Mensaje de confirmación visual -->
-                    <div id="musicSuccessMsg" class="hidden mt-4 p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-sm font-medium toast-enter">
-                        ¡Gracias! Tu canción ha sido recibida y añadida a la lista de pedidos de hoy.
-                    </div>
-                </div>
-
-                <!-- Lista visual de Últimos Pedidos Recibidos -->
-                <div class="lg:col-span-6">
-                    <div class="flex items-center justify-between mb-5">
-                        <div>
-                            <h3 class="font-display font-bold text-xl text-white">Últimos Pedidos Recibidos</h3>
-                            <p class="text-xs text-slate-400">Actualizado al instante desde nuestra audiencia</p>
-                        </div>
-                        <span id="musicCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-cyanvibe-500/15 text-cyanvibe-400 border border-cyanvibe-500/20">0 pedidos</span>
-                    </div>
-
-                    <div id="musicRequestsList" class="space-y-3 max-h-[430px] overflow-y-auto pr-1">
-                        <!-- Los pedidos se renderizan dinámicamente desde JavaScript / localStorage -->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 5. SECCIÓN DE PETICIÓN DE ORACIÓN (INTERACTIVA, TONO CÁLIDO Y SERENO) -->
-    <section id="peticion-oracion" class="py-20 relative overflow-hidden bg-gradient-to-b from-[#171522] via-[#1C1826] to-midnight-950 border-y border-amberwarm-500/15">
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-amberwarm-500/10 rounded-full blur-[120px] pointer-events-none"></div>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amberwarm-500/15 border border-amberwarm-500/25 text-amberwarm-400 text-xs font-bold uppercase tracking-widest mb-4">
-                    Unidos en Fe
-                </span>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">¿Necesitas que oremos por ti?</h2>
-                <p class="text-amber-100/80 text-base leading-relaxed">
-                    No estás solo. Nuestro equipo de intercesión y locutores estará orando por tu necesidad con amor, respeto y total confidencialidad.
-                </p>
-
-                <!-- Contador de personas orando hoy -->
-                <div class="inline-flex items-center gap-3 mt-6 px-6 py-3 rounded-2xl bg-white/5 border border-amberwarm-500/25">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amberwarm-400 animate-pulse"></span>
-                    <span class="text-sm text-amber-100">
-                        <strong id="prayingCounter" class="text-amberwarm-400 text-lg font-display">128</strong> personas orando hoy con nosotros
-                    </span>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                <!-- Formulario de Oración -->
-                <div class="lg:col-span-6 bg-[#13111C]/90 backdrop-blur-md border border-amberwarm-500/20 rounded-3xl p-6 sm:p-8 shadow-2xl">
-                    <form id="prayerForm" class="space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-end gap-4">
-                            <div class="flex-1">
-                                <label for="prayerName" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/80 mb-1.5">Tu Nombre</label>
-                                <input id="prayerName" type="text" placeholder="Ej. Luis Herrera" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-amberwarm-400 transition-colors">
-                            </div>
-                            <label class="inline-flex items-center gap-2.5 pb-3 cursor-pointer select-none">
-                                <input id="prayerAnonymous" type="checkbox" class="w-4 h-4 rounded accent-amberwarm-500">
-                                <span class="text-sm text-amber-100/90">Enviar de forma anónima</span>
-                            </label>
-                        </div>
-
-                        <div>
-                            <label for="prayerCategory" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/80 mb-1.5">Categoría</label>
-                            <select id="prayerCategory" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white focus:outline-none focus:border-amberwarm-400 transition-colors">
-                                <option value="Salud" class="bg-midnight-900">Salud</option>
-                                <option value="Familia" class="bg-midnight-900">Familia</option>
-                                <option value="Trabajo" class="bg-midnight-900">Trabajo y Finanzas</option>
-                                <option value="Agradecimiento" class="bg-midnight-900">Agradecimiento</option>
-                                <option value="Otro" class="bg-midnight-900">Otro motivo</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="prayerText" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/80 mb-1.5">Motivo de Oración *</label>
-                            <textarea id="prayerText" rows="4" required placeholder="Comparte tu petición con confianza..." class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-amberwarm-400 transition-colors resize-none"></textarea>
-                        </div>
-
-                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amberwarm-500 to-amberwarm-600 hover:from-amberwarm-400 hover:to-amberwarm-500 text-midnight-950 font-bold text-base shadow-lg shadow-amberwarm-500/20 transition-all">
-                            Enviar Petición de Oración
-                        </button>
-                    </form>
-
-                    <!-- Mensaje de aliento y confirmación -->
-                    <div id="prayerSuccessMsg" class="hidden mt-5 p-4 rounded-xl bg-amberwarm-500/15 border border-amberwarm-500/30 text-amber-100 text-sm leading-relaxed toast-enter">
-                        <strong class="text-amberwarm-400 block mb-1">Estamos orando por ti 🙏</strong>
-                        Tu petición fue recibida. Confiamos en que Dios te dará paz, fortaleza y respuesta en el momento perfecto.
-                    </div>
-                </div>
-
-                <!-- Muro de Oración Comunitario -->
-                <div class="lg:col-span-6">
-                    <h3 class="font-display font-bold text-xl text-white mb-2">Muro de Oración y Gratitud</h3>
-                    <p class="text-sm text-amber-100/70 mb-5">Únete apoyando estos motivos con un toque en «Estoy orando».</p>
-
-                    <div id="prayerWallList" class="space-y-4 max-h-[430px] overflow-y-auto pr-1">
-                        <!-- Renderizado dinámicamente desde JS / localStorage -->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 6. FOOTER / CONTACTO -->
+    <!--. FOOTER / CONTACTO -->
     <footer id="contacto" class="bg-midnight-950 pt-16 pb-10 border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-white/10">
