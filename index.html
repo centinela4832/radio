@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centinela Radio Web Digital</title>
+    <link rel="icon" type="image/x-icon" href="/assets/icons/favicon.ico">
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Configuración personalizada de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: {
+                            950: '#060B19',
+                            900: '#0B132B',
+                            800: '#141E3C',
+                            700: '#1E2D54',
+                        },
+                        amberwarm: {
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        },
+                        cyanvibe: {
+                            400: '#22D3EE',
+                            500: '#06B6D4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Estilos personalizados para animaciones del ecualizador y efectos sutiles -->
+    <style>
+        body {
+            background-color: #060B19;
+            color: #F8FAFC;
+        }
+
+        /* Ecualizador animado con CSS */
+        .eq-bar {
+            width: 4px;
+            border-radius: 9999px;
+            background: linear-gradient(to top, #F59E0B, #FDE68A);
+            height: 6px;
+            transition: height 0.2s ease;
+        }
+
+        .playing .eq-bar-1 { animation: eqBounce 0.9s ease-in-out infinite alternate; }
+        .playing .eq-bar-2 { animation: eqBounce 0.6s ease-in-out infinite alternate 0.15s; }
+        .playing .eq-bar-3 { animation: eqBounce 1.1s ease-in-out infinite alternate 0.3s; }
+        .playing .eq-bar-4 { animation: eqBounce 0.75s ease-in-out infinite alternate 0.1s; }
+        .playing .eq-bar-5 { animation: eqBounce 0.95s ease-in-out infinite alternate 0.25s; }
+
+        @keyframes eqBounce {
+            0% { height: 6px; opacity: 0.6; }
+            100% { height: 28px; opacity: 1; }
+        }
+
+        /* Rotación suave de la carátula cuando reproduce */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spin-slow {
+            animation: spinSlow 24s linear infinite;
+        }
+        .paused-spin {
+            animation-play-state: paused;
+        }
+
+        /* Control de rango (volumen) estilizado */
+        input[type="range"].volume-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"].volume-slider::-webkit-slider-runnable-track {
+            background: rgba(255, 255, 255, 0.2);
+            height: 6px;
+            border-radius: 9999px;
+        }
+        input[type="range"].volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #FBBF24;
+            height: 16px;
+            width: 16px;
+            border-radius: 9999px;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+        }
+        input[type="range"].volume-slider::-moz-range-track {
+            background: rgba(255, 255, 255, 0.2);
+            height: 6px;
+            border-radius: 9999px;
+        }
+        input[type="range"].volume-slider::-moz-range-thumb {
+            background-color: #FBBF24;
+            border: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 9999px;
+        }
+
+        /* Transición suave para toasts/notificaciones */
+        .toast-enter {
+            animation: slideUp 0.35s ease forwards;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(16px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-amberwarm-500/30 selection:text-amberwarm-400">
+
+    <!-- ================================================================
+         CONFIGURACIÓN FÁCIL DE LA RADIO:
+         Para cambiar el nombre, URL de streaming o redes sociales,
+         edita el objeto RADIO_CONFIG al final del archivo en la etiqueta <script>.
+         ================================================================ -->
+
+    <!-- Elemento de Audio HTML5 (La URL se asigna desde JS) -->
+    <audio id="radioAudio" preload="none"></audio>
+
+    <!-- 1. BARRA DE NAVEGACIÓN FIJA (HEADER) -->
+    <header class="fixed top-0 inset-x-0 z-50 bg-midnight-950/80 backdrop-blur-lg border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo de la Radio -->
+                <a href="#inicio" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amberwarm-400 to-amberwarm-600 flex items-center justify-center shadow-lg shadow-amberwarm-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6 text-midnight-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-4-6a4 4 0 010-6m8 6a4 4 0 000-6m-11 9a8 8 0 010-12m14 12a8 8 0 000-12"/>
+                        </svg>
+                        <img src="assets/images/logo.jpeg" alt="">
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-xl tracking-tight text-white block leading-none" data-config="name"></span>
+                        <span class="text-xs font-medium text-amberwarm-400 tracking-wider uppercase">Tu señal de esperanza</span>
+                    </div>
+                </a>
+
+                <!-- Enlaces de navegación (Escritorio) -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#inicio" class="text-sm font-medium text-slate-200 hover:text-amberwarm-400 transition-colors">Inicio</a>
+                   <a href="#pedir-musica" class="text-sm font-medium text-slate-300 hover:text-amberwarm-400 transition-colors">Pedir Música</a>
+                    <a href="#peticion-oracion" class="text-sm font-medium text-slate-300 hover:text-amberwarm-400 transition-colors">Petición de Oración</a>
+                    <a href="#contacto" class="text-sm font-medium px-5 py-2.5 rounded-full bg-white/10 hover:bg-amberwarm-500 hover:text-midnight-950 text-white border border-white/15 transition-all">Contacto</a>
+                </nav>
+
+                <!-- Botón Menú Hamburguesa (Móviles) -->
+                <button id="mobileMenuBtn" aria-label="Abrir menú" class="md:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:text-amberwarm-400 transition-colors">
+                    <svg id="menuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    <svg id="menuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú Desplegable Móvil -->
+        <div id="mobileMenu" class="hidden md:hidden bg-midnight-900/95 backdrop-blur-xl border-b border-white/10 px-4 pt-3 pb-6 space-y-2">
+            <a href="#inicio" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/5">Inicio</a>
+            <a href="#pedir-musica" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-white/5">Pedir Música</a>
+            <a href="#peticion-oracion" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-white/5">Petición de Oración</a>
+            <a href="#contacto" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-amberwarm-400 bg-amberwarm-500/10 border border-amberwarm-500/20">Contacto</a>
+        </div>
+    </header>
+
+    <!-- 2. HERO / REPRODUCTOR EN VIVO PRINCIPAL -->
+    <section id="inicio" class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden">
+        <!-- Luces decorativas de fondo -->
+        <div class="absolute top-1/4 -left-32 w-96 h-96 bg-amberwarm-500/15 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-0 -right-32 w-96 h-96 bg-cyanvibe-500/15 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Columna de texto principal -->
+                <div class="lg:col-span-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-red-500/10 border border-red-500/30 mb-6">
+                        <span class="relative flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                        </span>
+                        <span class="text-xs font-bold tracking-widest uppercase text-red-400">En Vivo Ahora</span>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-white leading-tight tracking-tight mb-6">
+                        Música que inspira, <span class="text-transparent bg-clip-text bg-gradient-to-r from-amberwarm-400 via-amber-200 to-cyanvibe-400">palabras que abrazan</span> tu día.
+                    </h1>
+
+                    <p class="text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
+                        Acompañándote las 24 horas con la mejor selección de música, reflexiones llenas de fe y un espacio abierto para tus peticiones musicales y de oración.
+                    </p>
+
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                        <a href="#pedir-musica" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amberwarm-500 to-amberwarm-600 hover:from-amberwarm-400 hover:to-amberwarm-500 text-midnight-950 font-bold shadow-lg shadow-amberwarm-500/25 transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                            </svg>
+                            Petición de Canción
+                        </a>
+                        <a href="#peticion-oracion" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 text-white border border-white/15 font-semibold transition-all">
+                            <svg class="w-5 h-5 text-cyanvibe-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                            Petición Oración
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Columna del Reproductor de Audio Moderno -->
+                <div class="lg:col-span-6">
+                    <div id="playerCard" class="bg-midnight-900/80 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/40">
+                        <!-- Cabecera de la tarjeta -->
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+                            <div class="flex items-center gap-2.5">
+                                <span id="streamStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                                <span id="streamStatusText" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Listo para reproducir</span>
+                            </div>
+                            <span class="text-xs font-medium px-3 py-1 rounded-full bg-cyanvibe-500/15 text-cyanvibe-400 border border-cyanvibe-500/20">HD Audio</span>
+                        </div>
+
+                        <!-- Carátula + Info del Programa Actual -->
+                        <div class="flex flex-col sm:flex-row items-center gap-6 mb-8">
+                            <div class="relative shrink-0">
+                                <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full p-1 bg-gradient-to-tr from-amberwarm-500 via-amber-200 to-cyanvibe-400 shadow-xl">
+                                    <img id="coverArt" src="https://placehold.co/300x300/0B132B/FBBF24?text=LUZ+DIGITAL" onerror="this.src='https://placehold.co/300x300/0B132B/FBBF24?text=EN+VIVO'" alt="Carátula del programa actual" class="w-full h-full object-cover rounded-full spin-slow paused-spin border-4 border-midnight-950">
+                                </div>
+                                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                    <div class="w-6 h-6 rounded-full bg-midnight-950 border-2 border-amberwarm-400/50"></div>
+                                </div>
+                            </div>
+
+                            <div class="text-center sm:text-left flex-1 min-w-0">
+                                <h2>Ahora suena:</h2>
+                                <p id="cancion">Cargando información...</p>
+                            
+                                <!-- Ecualizador animado -->
+                                <div id="equalizer" class="flex items-end justify-center sm:justify-start gap-1.5 h-8">
+                                    <div class="eq-bar eq-bar-1"></div>
+                                    <div class="eq-bar eq-bar-2"></div>
+                                    <div class="eq-bar eq-bar-3"></div>
+                                    <div class="eq-bar eq-bar-4"></div>
+                                    <div class="eq-bar eq-bar-5"></div>
+                                    <span id="eqLabel" class="text-xs text-slate-400 ml-2 self-center">Pulsa play para escuchar</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controles del Reproductor -->
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-6 bg-midnight-950/60 rounded-2xl p-4 sm:p-5 border border-white/10">
+                            <div class="flex items-center gap-4">
+                                <button id="playPauseBtn" aria-label="Reproducir o pausar" class="w-16 h-16 rounded-full bg-gradient-to-br from-amberwarm-400 to-amberwarm-600 hover:scale-105 active:scale-95 text-midnight-950 flex items-center justify-center shadow-lg shadow-amberwarm-500/30 transition-all">
+                                    <!-- Icono Play -->
+                                    <svg id="playIcon" class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
+                                    <!-- Icono Pause -->
+                                    <svg id="pauseIcon" class="w-8 h-8 hidden" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                                    </svg>
+                                </button>
+                                <div>
+                                    <p id="playBtnText" class="font-bold text-white text-base">Escuchar en Vivo</p>
+                                    <p class="text-xs text-slate-400">Transmisión continua 24/7</p>
+                                </div>
+                            </div>
+
+                            <!-- Control de Volumen -->
+                            <div class="flex items-center gap-3 w-full sm:w-44">
+                                <button id="muteBtn" aria-label="Silenciar" class="text-slate-300 hover:text-amberwarm-400 transition-colors">
+                                    <svg id="volIconHigh" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                                    </svg>
+                                    <svg id="volIconMute" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                                    </svg>
+                                </button>
+                                <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen" class="volume-slider w-full">
+                                <span id="volumePercent" class="text-xs font-medium text-slate-400 w-9 text-right">80%</span>
+                            </div>
+                        </div>
+                        <p id="streamNotice" class="text-[11px] text-slate-400 text-center mt-4">
+                            Modo demostración activo: reemplaza la URL del stream en el código por tu señal en vivo.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. SECCIÓN DE PETICIÓN DE MÚSICA (INTERACTIVA) -->
+    <section id="pedir-musica" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                <!-- Formulario de Petición de Música -->
+                <div class="lg:col-span-6 bg-midnight-900 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-xl">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="w-10 h-10 rounded-2xl bg-cyanvibe-500/15 text-cyanvibe-400 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                            </svg>
+                        </span>
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Pide tu Canción</h2>
+                    </div>
+                    <p class="text-slate-300 text-sm mb-6">¿Qué canción te gustaría escuchar hoy? Envíala a cabina y pronto sonará al aire.</p>
+
+                    <form id="musicRequestForm" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="musicName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Tu Nombre *</label>
+                                <input id="musicName" type="text" required placeholder="Ej. María Gómez" class="w-full px-4 py-3 rounded-xl bg-midnight-950 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-cyanvibe-400 transition-colors">
+                            </div>
+                            <div>
+                                <label for="musicCity" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Ciudad / País *</label>
+                                <input id="musicCity" type="text" required placeholder="Ej. Caracas, Venezuela" class="w-full px-4 py-3 rounded-xl bg-midnight-950 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-cyanvibe-400 transition-colors">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="songTitle" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Canción y Artista *</label>
+                            <input id="songTitle" type="text" required placeholder="Ej. Al Taller del Maestro - Alex Campos" class="w-full px-4 py-3 rounded-xl bg-midnight-950 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-cyanvibe-400 transition-colors">
+                        </div>
+
+                        <div>
+                            <label for="musicMessage" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Saludo o Dedicatoria (Opcional)</label>
+                            <textarea id="musicMessage" rows="3" placeholder="Escribe un saludo para tu familia o amigos..." class="w-full px-4 py-3 rounded-xl bg-midnight-950 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-cyanvibe-400 transition-colors resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyanvibe-500 to-blue-500 hover:from-cyanvibe-400 hover:to-blue-400 text-midnight-950 font-bold text-base shadow-lg shadow-cyanvibe-500/20 transition-all">
+                            Enviar Petición a Cabina
+                        </button>
+                    </form>
+
+                    <!-- Mensaje de confirmación visual -->
+                    <div id="musicSuccessMsg" class="hidden mt-4 p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-sm font-medium toast-enter">
+                        ¡Gracias! Tu canción ha sido recibida y añadida a la lista de pedidos de hoy.
+                    </div>
+                </div>
+
+                <!-- Lista visual de Últimos Pedidos Recibidos -->
+                <div class="lg:col-span-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <h3 class="font-display font-bold text-xl text-white">Últimos Pedidos Recibidos</h3>
+                            <p class="text-xs text-slate-400">Actualizado al instante desde nuestra audiencia</p>
+                        </div>
+                        <span id="musicCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-cyanvibe-500/15 text-cyanvibe-400 border border-cyanvibe-500/20">0 pedidos</span>
+                    </div>
+
+                    <div id="musicRequestsList" class="space-y-3 max-h-[430px] overflow-y-auto pr-1">
+                        <!-- Los pedidos se renderizan dinámicamente desde JavaScript / localStorage -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. SECCIÓN DE PETICIÓN DE ORACIÓN (INTERACTIVA, TONO CÁLIDO Y SERENO) -->
+    <section id="peticion-oracion" class="py-20 relative overflow-hidden bg-gradient-to-b from-[#171522] via-[#1C1826] to-midnight-950 border-y border-amberwarm-500/15">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-amberwarm-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amberwarm-500/15 border border-amberwarm-500/25 text-amberwarm-400 text-xs font-bold uppercase tracking-widest mb-4">
+                    Unidos en Fe
+                </span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">¿Necesitas que oremos por ti?</h2>
+                <p class="text-amber-100/80 text-base leading-relaxed">
+                    No estás solo. Nuestro equipo de intercesión y locutores estará orando por tu necesidad con amor, respeto y total confidencialidad.
+                </p>
+
+                <!-- Contador de personas orando hoy -->
+                <div class="inline-flex items-center gap-3 mt-6 px-6 py-3 rounded-2xl bg-white/5 border border-amberwarm-500/25">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amberwarm-400 animate-pulse"></span>
+                    <span class="text-sm text-amber-100">
+                        <strong id="prayingCounter" class="text-amberwarm-400 text-lg font-display">128</strong> personas orando hoy con nosotros
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                <!-- Formulario de Oración -->
+                <div class="lg:col-span-6 bg-[#13111C]/90 backdrop-blur-md border border-amberwarm-500/20 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                    <form id="prayerForm" class="space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                            <div class="flex-1">
+                                <label for="prayerName" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/80 mb-1.5">Tu Nombre</label>
+                                <input id="prayerName" type="text" placeholder="Ej. Luis Herrera" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-amberwarm-400 transition-colors">
+                            </div>
+                            <label class="inline-flex items-center gap-2.5 pb-3 cursor-pointer select-none">
+                                <input id="prayerAnonymous" type="checkbox" class="w-4 h-4 rounded accent-amberwarm-500">
+                                <span class="text-sm text-amber-100/90">Enviar de forma anónima</span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label for="prayerCategory" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/80 mb-1.5">Categoría</label>
+                            <select id="prayerCategory" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white focus:outline-none focus:border-amberwarm-400 transition-colors">
+                                <option value="Salud" class="bg-midnight-900">Salud</option>
+                                <option value="Familia" class="bg-midnight-900">Familia</option>
+                                <option value="Trabajo" class="bg-midnight-900">Trabajo y Finanzas</option>
+                                <option value="Agradecimiento" class="bg-midnight-900">Agradecimiento</option>
+                                <option value="Otro" class="bg-midnight-900">Otro motivo</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="prayerText" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/80 mb-1.5">Motivo de Oración *</label>
+                            <textarea id="prayerText" rows="4" required placeholder="Comparte tu petición con confianza..." class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-amberwarm-400 transition-colors resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amberwarm-500 to-amberwarm-600 hover:from-amberwarm-400 hover:to-amberwarm-500 text-midnight-950 font-bold text-base shadow-lg shadow-amberwarm-500/20 transition-all">
+                            Enviar Petición de Oración
+                        </button>
+                    </form>
+
+                    <!-- Mensaje de aliento y confirmación -->
+                    <div id="prayerSuccessMsg" class="hidden mt-5 p-4 rounded-xl bg-amberwarm-500/15 border border-amberwarm-500/30 text-amber-100 text-sm leading-relaxed toast-enter">
+                        <strong class="text-amberwarm-400 block mb-1">Estamos orando por ti 🙏</strong>
+                        Tu petición fue recibida. Confiamos en que Dios te dará paz, fortaleza y respuesta en el momento perfecto.
+                    </div>
+                </div>
+
+                <!-- Muro de Oración Comunitario -->
+                <div class="lg:col-span-6">
+                    <h3 class="font-display font-bold text-xl text-white mb-2">Muro de Oración y Gratitud</h3>
+                    <p class="text-sm text-amber-100/70 mb-5">Únete apoyando estos motivos con un toque en «Estoy orando».</p>
+
+                    <div id="prayerWallList" class="space-y-4 max-h-[430px] overflow-y-auto pr-1">
+                        <!-- Renderizado dinámicamente desde JS / localStorage -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. FOOTER / CONTACTO -->
+    <footer id="contacto" class="bg-midnight-950 pt-16 pb-10 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-white/10">
+                <!-- Columna Marca -->
+                <div>
+                    <h3 class="font-display font-extrabold text-2xl text-white mb-2" data-config="name">Radio Luz Digital</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-5">
+                        Llevando un mensaje de fe, esperanza y buena música a cada rincón del mundo a través de internet.
+                    </p>
+                    <!-- Enlaces a redes sociales -->
+                    <div class="flex items-center gap-3">
+                        <a id="linkFacebook" href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-amberwarm-500 hover:text-midnight-950 text-slate-300 flex items-center justify-center border border-white/10 transition-all">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+                        </a>
+                        <a id="linkInstagram" href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-amberwarm-500 hover:text-midnight-950 text-slate-300 flex items-center justify-center border border-white/10 transition-all">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+                        </a>
+                        <a id="linkYouTube" href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-amberwarm-500 hover:text-midnight-950 text-slate-300 flex items-center justify-center border border-white/10 transition-all">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Columna Contacto Directo -->
+                <div>
+                    <h4 class="font-display font-bold text-white mb-4">Contacto en Cabina</h4>
+                    <p class="text-slate-400 text-sm mb-4">Escríbenos directamente a nuestro WhatsApp para saludos al aire o alianzas.</p>
+                    <a id="linkWhatsAppFooter" href="https://wa.me/584242781589" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.01c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.14.11-1.84-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.39-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2.01.89 2.16.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.31.38-.44.51-.14.14-.29.3-.12.59.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+                        WhatsApp de Cabina
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>© <span id="currentYear"></span> <span data-config="name">Centinela Radio Web Digital</span>. Todos los derechos reservados.</p>
+                <p>Hecho con dedicación para nuestra comunidad global.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botón flotante de WhatsApp -->
+    <a id="floatingWhatsApp" href="https://wa.me/584242781589" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp" class="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white shadow-2xl shadow-emerald-500/40 flex items-center justify-center hover:scale-110 transition-transform">
+        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.01c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.14.11-1.84-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.39-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2.01.89 2.16.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.31.38-.44.51-.14.14-.29.3-.12.59.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+    </a>
+
+    <!-- ================================================================
+         JAVASCRIPT: CONFIGURACIÓN, REPRODUCTOR, PEDIDOS Y ORACIONES
+         ================================================================ -->
+    <script>
+        /**
+         * PERSONALIZACIÓN RÁPIDA DE TU RADIO
+         * Modifica estos valores con los datos reales de tu emisora:
+         */
+        const RADIO_CONFIG = {
+            name: "Centinela Radio Web Digital",
+            // Coloca aquí la URL directa de tu streaming MP3/AAC (ej: "https://tuservidor.com:8000/stream")
+            // Déjalo vacío "" si deseas probar en modo simulado visual.
+            streamUrl: "https://stream.zeno.fm/4vcr61bvdf9uv",
+            whatsappNumber: "584242781589", // Incluye código de país sin '+'
+            whatsappMessage: "¡Hola! Escribo desde la página web de Centinela Radio Web Digital.",
+            social: {
+                facebook: "https://facebook.com",
+                instagram: "https://instagram.com",
+                youtube: "https://youtube.com"
+            }
+        };
+
+        // meta  datos de la musica que suena 
+        const mountId = "4vcr61bvdf9uv";
+        const urlMetadatos = `https://api.zeno.fm/mounts/metadata/subscribe/${mountId}`;
+        const elementoCancion = document.getElementById("cancion");
+
+        const source = new EventSource(urlMetadatos);
+
+        source.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        if (data.streamTitle) {
+        elementoCancion.textContent = data.streamTitle;
+            }
+        };
+
+    source.onerror = function() {
+      elementoCancion.textContent = "No se pudo obtener el título en este momento.";
+    };
+        // Aplicar configuración global al DOM
+        document.querySelectorAll('[data-config="name"]').forEach(el => el.textContent = RADIO_CONFIG.name);
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        const waUrl = `https://wa.me/${RADIO_CONFIG.whatsappNumber}?text=${encodeURIComponent(RADIO_CONFIG.whatsappMessage)}`;
+        document.getElementById('linkWhatsAppFooter').href = waUrl;
+        document.getElementById('floatingWhatsApp').href = waUrl;
+        document.getElementById('linkFacebook').href = RADIO_CONFIG.social.facebook;
+        document.getElementById('linkInstagram').href = RADIO_CONFIG.social.instagram;
+        document.getElementById('linkYouTube').href = RADIO_CONFIG.social.youtube;
+
+        // ============================================================
+        // 1. MENÚ MÓVIL HAMBURGUESA
+        // ============================================================
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuIconOpen = document.getElementById('menuIconOpen');
+        const menuIconClose = document.getElementById('menuIconClose');
+
+        function toggleMobileMenu() {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden', !isHidden);
+            menuIconOpen.classList.toggle('hidden', isHidden);
+            menuIconClose.classList.toggle('hidden', !isHidden);
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (!mobileMenu.classList.contains('hidden')) toggleMobileMenu();
+            });
+        });
+
+        // ============================================================
+        // 2. REPRODUCTOR DE AUDIO EN VIVO (Real + Fallback Simulado)
+        // ============================================================
+        const audio = document.getElementById('radioAudio');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const playBtnText = document.getElementById('playBtnText');
+        const equalizer = document.getElementById('equalizer');
+        const eqLabel = document.getElementById('eqLabel');
+        const coverArt = document.getElementById('coverArt');
+        const streamStatusDot = document.getElementById('streamStatusDot');
+        const streamStatusText = document.getElementById('streamStatusText');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumePercent = document.getElementById('volumePercent');
+        const muteBtn = document.getElementById('muteBtn');
+        const volIconHigh = document.getElementById('volIconHigh');
+        const volIconMute = document.getElementById('volIconMute');
+
+        let isPlaying = false;
+        let lastVolume = 0.8;
+        audio.volume = lastVolume;
+
+        if (RADIO_CONFIG.streamUrl) {
+            audio.src = RADIO_CONFIG.streamUrl;
+            document.getElementById('streamNotice').textContent = "Conectado al servidor de transmisión en vivo.";
+        }
+
+        function setPlayingUI(playing) {
+            isPlaying = playing;
+            playIcon.classList.toggle('hidden', playing);
+            pauseIcon.classList.toggle('hidden', !playing);
+            playBtnText.textContent = playing ? "Reproduciendo en Vivo" : "Escuchar en Vivo";
+            equalizer.classList.toggle('playing', playing);
+            eqLabel.textContent = playing ? "Señal activa • En vivo" : "Pausado";
+            coverArt.classList.toggle('paused-spin', !playing);
+            streamStatusDot.className = playing
+                ? "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"
+                : "w-2.5 h-2.5 rounded-full bg-slate-400";
+            streamStatusText.textContent = playing ? "Transmitiendo en vivo" : "En pausa";
+        }
+
+        playPauseBtn.addEventListener('click', async () => {
+            if (!isPlaying) {
+                if (RADIO_CONFIG.streamUrl) {
+                    try {
+                        await audio.play();
+                        setPlayingUI(true);
+                    } catch (err) {
+                        streamStatusText.textContent = "No se pudo conectar al stream";
+                        setPlayingUI(true); // Mantiene feedback visual elegante
+                    }
+                } else {
+                    // Modo demostración visual cuando aún no hay URL real
+                    setPlayingUI(true);
+                }
+            } else {
+                if (RADIO_CONFIG.streamUrl) audio.pause();
+                setPlayingUI(false);
+            }
+        });
+
+        // Control de Volumen y Mute
+        function updateVolumeUI(val) {
+            audio.volume = val;
+            volumeSlider.value = val;
+            volumePercent.textContent = `${Math.round(val * 100)}%`;
+            const muted = val === 0;
+            volIconHigh.classList.toggle('hidden', muted);
+            volIconMute.classList.toggle('hidden', !muted);
+        }
+
+        volumeSlider.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            if (val > 0) lastVolume = val;
+            updateVolumeUI(val);
+        });
+
+        muteBtn.addEventListener('click', () => {
+            if (audio.volume > 0) {
+                lastVolume = audio.volume;
+                updateVolumeUI(0);
+            } else {
+                updateVolumeUI(lastVolume || 0.8);
+            }
+        });
+
+        
+
+        // ============================================================
+        // 3. PETICIÓN DE MÚSICA (localStorage + UI Dinámica)
+        // ============================================================
+        const MUSIC_STORAGE_KEY = 'rld_music_requests';
+        const defaultMusicRequests = [
+            {
+                name: "Valeria Morales",
+                city: "Maracay, Venezuela",
+                song: "Danzando - Gateway Worship",
+                message: "¡Un saludo grande a toda mi familia que está sintonizando!",
+                time: "Hace 10 min"
+            },
+            {
+                name: "Andrés Silva",
+                city: "Bogotá, Colombia",
+                song: "Tu Fidelidad - Marcos Witt",
+                message: "Excelente programa, me acompaña cada mañana en el trabajo.",
+                time: "Hace 25 min"
+            }
+        ];
+
+        function loadMusicRequests() {
+            try {
+                const stored = JSON.parse(localStorage.getItem(MUSIC_STORAGE_KEY));
+                return Array.isArray(stored) && stored.length ? stored : defaultMusicRequests;
+            } catch {
+                return defaultMusicRequests;
+            }
+        }
+
+        function saveMusicRequests(list) {
+            localStorage.setItem(MUSIC_STORAGE_KEY, JSON.stringify(list));
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderMusicRequests() {
+            const list = loadMusicRequests();
+            const container = document.getElementById('musicRequestsList');
+            document.getElementById('musicCountBadge').textContent = `${list.length} pedidos`;
+
+            container.innerHTML = list.map(item => `
+                <div class="bg-midnight-800/60 border border-white/10 rounded-2xl p-4 hover:border-cyanvibe-500/30 transition-colors">
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                        <p class="font-display font-bold text-white text-base">${escapeHTML(item.song)}</p>
+                        <span class="text-[11px] text-slate-400 shrink-0">${escapeHTML(item.time)}</span>
+                    </div>
+                    <p class="text-xs text-cyanvibe-400 font-medium mb-2">Pedido por ${escapeHTML(item.name)} • ${escapeHTML(item.city)}</p>
+                    ${item.message ? `<p class="text-sm text-slate-300 italic">“${escapeHTML(item.message)}”</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('musicRequestForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('musicName').value.trim();
+            const city = document.getElementById('musicCity').value.trim();
+            const song = document.getElementById('songTitle').value.trim();
+            const message = document.getElementById('musicMessage').value.trim();
+
+            if (!name || !city || !song) return;
+
+            const list = loadMusicRequests();
+            list.unshift({
+                name,
+                city,
+                song,
+                message,
+                time: "Ahora mismo"
+            });
+
+            saveMusicRequests(list.slice(0, 20)); // Guarda hasta los últimos 20
+            renderMusicRequests();
+            e.target.reset();
+
+            const msg = document.getElementById('musicSuccessMsg');
+            msg.classList.remove('hidden');
+            setTimeout(() => msg.classList.add('hidden'), 5000);
+        });
+
+        // ============================================================
+        // 4. PETICIÓN DE ORACIÓN (localStorage + Contador Interactivo)
+        // ============================================================
+        const PRAYER_STORAGE_KEY = 'rld_prayers';
+        const PRAYING_COUNT_KEY = 'rld_praying_count';
+
+        const defaultPrayers = [
+            {
+                id: 1,
+                name: "Anónimo",
+                category: "Salud",
+                text: "Pido oración por la pronta recuperación de mi madre, que Dios fortalezca su cuerpo y le llene de paz.",
+                supportCount: 14,
+                time: "Hace 18 min"
+            },
+            {
+                id: 2,
+                name: "Elena Navarro",
+                category: "Agradecimiento",
+                text: "Agradecida con Dios por una nueva oportunidad laboral esta semana. ¡Nunca nos abandona!",
+                supportCount: 9,
+                time: "Hace 42 min"
+            }
+        ];
+
+        function loadPrayers() {
+            try {
+                const stored = JSON.parse(localStorage.getItem(PRAYER_STORAGE_KEY));
+                return Array.isArray(stored) && stored.length ? stored : defaultPrayers;
+            } catch {
+                return defaultPrayers;
+            }
+        }
+
+        function savePrayers(list) {
+            localStorage.setItem(PRAYER_STORAGE_KEY, JSON.stringify(list));
+        }
+
+        function getPrayingCount() {
+            const saved = parseInt(localStorage.getItem(PRAYING_COUNT_KEY), 10);
+            return isNaN(saved) ? 128 : saved;
+        }
+
+        function renderPrayingCount() {
+            document.getElementById('prayingCounter').textContent = getPrayingCount();
+        }
+
+        function renderPrayerWall() {
+            const list = loadPrayers();
+            const container = document.getElementById('prayerWallList');
+
+            container.innerHTML = list.map(item => `
+                <div class="bg-[#13111C]/80 border border-amberwarm-500/20 rounded-2xl p-5">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amberwarm-500/15 text-amberwarm-400 border border-amberwarm-500/20">${escapeHTML(item.category)}</span>
+                            <span class="text-xs font-semibold text-amber-100">${escapeHTML(item.name)}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400">${escapeHTML(item.time)}</span>
+                    </div>
+                    <p class="text-sm text-amber-50/90 leading-relaxed mb-4">${escapeHTML(item.text)}</p>
+                    <button onclick="supportPrayer(${item.id})" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amberwarm-500/10 hover:bg-amberwarm-500/25 border border-amberwarm-500/30 text-amberwarm-400 text-xs font-semibold transition-all">
+                        <span>🙏 Estoy orando</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-black/30 text-amber-200">${item.supportCount}</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.supportPrayer = function(id) {
+            const list = loadPrayers();
+            const found = list.find(p => p.id === id);
+            if (found) {
+                found.supportCount += 1;
+                savePrayers(list);
+                renderPrayerWall();
+                localStorage.setItem(PRAYING_COUNT_KEY, getPrayingCount() + 1);
+                renderPrayingCount();
+            }
+        };
+
+        // Deshabilitar campo nombre si selecciona "Enviar de forma anónima"
+        const prayerNameInput = document.getElementById('prayerName');
+        const prayerAnonymous = document.getElementById('prayerAnonymous');
+        prayerAnonymous.addEventListener('change', () => {
+            prayerNameInput.disabled = prayerAnonymous.checked;
+            if (prayerAnonymous.checked) prayerNameInput.value = '';
+            prayerNameInput.classList.toggle('opacity-50', prayerAnonymous.checked);
+        });
+
+        document.getElementById('prayerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const isAnon = prayerAnonymous.checked;
+            const rawName = prayerNameInput.value.trim();
+            const name = isAnon || !rawName ? "Anónimo" : rawName;
+            const category = document.getElementById('prayerCategory').value;
+            const text = document.getElementById('prayerText').value.trim();
+
+            if (!text) return;
+
+            const list = loadPrayers();
+            list.unshift({
+                id: Date.now(),
+                name,
+                category,
+                text,
+                supportCount: 1,
+                time: "Ahora mismo"
+            });
+
+            savePrayers(list.slice(0, 20));
+            renderPrayerWall();
+
+            // Incrementar contador general
+            localStorage.setItem(PRAYING_COUNT_KEY, getPrayingCount() + 1);
+            renderPrayingCount();
+
+            e.target.reset();
+            prayerNameInput.disabled = false;
+            prayerNameInput.classList.remove('opacity-50');
+
+            const msg = document.getElementById('prayerSuccessMsg');
+            msg.classList.remove('hidden');
+            setTimeout(() => msg.classList.add('hidden'), 6000);
+        });
+
+        // Inicializar vistas al cargar la página
+        renderMusicRequests();
+        renderPrayerWall();
+        renderPrayingCount();
+    </script>
+</body>
+</html>
